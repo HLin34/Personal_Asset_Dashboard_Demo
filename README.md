@@ -4,6 +4,15 @@
 
 An interactive, English-language demo of a multi-currency portfolio dashboard built with **Python, Streamlit, and pandas**. It runs on a bundled fictional portfolio. No account, database, API key, or market-data connection is required.
 
+## YOLO Quick Start
+
+New to the dashboard? Follow [Run locally](#run-locally) to launch it, then try this short tour. No sign-in, API keys, or real financial data are needed.
+
+1. **Accounts → Holdings:** Change **Holdings account** from **All accounts** to **Global Brokerage**. Only the holdings table is filtered; the Overview totals stay the same.
+2. **Transactions:** Choose **Global Brokerage** and then **RDEM · River Software** to find a closed position and read the note attached to the sale.
+3. **Performance:** Set **Performance scope** to **Global Brokerage**. Open **Attribution** to see what drove the result, then **Drawdowns** to see declines from prior peaks.
+4. **Data → Data Quality:** Turn on **Simulate a stale quote** to see a warning without changing the sample data. In **Export**, download the sample holdings CSV.
+
 ## What to try
 
 | View | Example |
@@ -22,6 +31,8 @@ The insurance view is an illustrative inventory and is not part of portfolio val
 Use Python 3.11 or later:
 
 ```bash
+git clone https://github.com/HLin34/Personal_Asset_Dashboard_Demo.git
+cd Personal_Asset_Dashboard_Demo
 python -m venv .venv
 # macOS/Linux:
 source .venv/bin/activate
@@ -29,6 +40,8 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
+
+Open the URL printed by Streamlit (usually [http://localhost:8501](http://localhost:8501)). Keep the terminal running while you use the app.
 
 For a hosted portfolio link, deploy this public repository with `app.py` as the entry point. Leave Secrets empty; the demo uses only bundled fixtures.
 
