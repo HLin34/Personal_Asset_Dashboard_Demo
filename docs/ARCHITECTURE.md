@@ -1,47 +1,16 @@
 # Architecture
 
-## Overview
+The application loads fictional fixtures at startup, derives monthly portfolio snapshots in memory, and renders the results in Streamlit. The calculation layer does not import Streamlit, make network requests, or persist data.
 
-The application follows a lightweight layered structure suited to Streamlit:
+## Valuation and attribution
 
-1. **Presentation layer** — feature pages render forms, tables, and analytics.
-2. **Application services** — modules implement valuation, returns, snapshots, imports, exports, and market-data logic.
-3. **Data access** — Supabase client calls persist and retrieve user-owned records.
-4. **Authorization boundary** — Supabase Auth and PostgreSQL Row Level Security isolate users.
+- Positions and cash are valued in account currency and translated to TWD with the corresponding snapshot rate. In the fixture, each account holds assets in its own currency.
+- Trades change units and cash together. Dividend income increases cash; broker fees and taxes reduce cash. The account snapshots and the trade review use the same fixtures.
+- The attribution separates price P&L (including changes from trade execution price to period end), dividends, broker fees, taxes, and FX. Local-currency P&L is translated at the closing rate. The FX effect is the rate change on previous local value plus period-opening contributions.
+- The sum of those five components reconciles to the ending TWD value less beginning TWD value and external contributions translated at the opening rate.
 
-```mermaid
-flowchart LR
-    UI[Streamlit features] --> SV[Service modules]
-    UI --> AU[Supabase Auth]
-    SV --> DB[(PostgreSQL)]
-    SV --> MD[Market data]
-    AU --> RLS[User identity]
-    DB --> RLS
-```
+## Returns and risk
 
-## Design choices
+Cash Reserve is excluded from investment return calculations. The sample credits contributions at the start of each monthly return period, takes the ratio of ending value to opening value plus contributions, and chains the resulting growth factors. The same adjusted index is used for peak-to-trough drawdown. Concentration includes investments and cash in the denominator.
 
-- Financial calculations live in service modules so they can be tested independently of the UI.
-- Portfolio valuation converts positions through stored FX rates into a configurable base currency.
-- Cash-flow-aware performance separates external flows from investment returns.
-- Import services normalize external CSV layouts before database writes.
-- Snapshots preserve point-in-time portfolio state for historical analysis.
-- Database RLS provides authorization independently of Streamlit session state.
-
-## Representative data flow
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant UI as Streamlit
-    participant Service
-    participant DB as Supabase
-    participant Provider as Market provider
-    User->>UI: Request portfolio view
-    UI->>DB: Read user-scoped holdings
-    UI->>Service: Calculate valuation
-    Service->>Provider: Fetch prices and FX
-    Provider-->>Service: Normalized market data
-    Service-->>UI: Valuation and performance
-    UI-->>User: Dashboard and charts
-```
+The formulas illustrate a known, fixed flow-timing convention. They are not intended to reproduce every production workflow or to estimate risk between monthly observations.
