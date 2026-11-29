@@ -1,117 +1,49 @@
-# Personal Asset Dashboard
+# Personal Asset Dashboard — Portfolio Demo
 
-[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.64-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![Tests](https://github.com/HLin34/Personal_Asset_Dashboard_Demo/actions/workflows/tests.yml/badge.svg)](https://github.com/HLin34/Personal_Asset_Dashboard_Demo/actions/workflows/tests.yml)
 
-A security-focused, multi-currency personal asset management application built with **Python, Streamlit, and Supabase**. The project consolidates accounts, investments, transactions, insurance policies, market prices, foreign-exchange rates, and portfolio performance in one dashboard.
+An interactive, English-language demo of a multi-currency portfolio dashboard built with **Python, Streamlit, and pandas**. It runs on a bundled fictional portfolio. No account, database, API key, or market-data connection is required.
 
-> **Portfolio edition:** this public repository contains application code and tests for technical review. Production data, credentials, database backups, deployment secrets, and environment-specific database configuration are intentionally excluded.
+## What to try
 
-## Highlights
+| View | Example |
+| --- | --- |
+| Overview | See the TWD valuation and compare brokerage and cash balances. |
+| Accounts → Holdings | Switch from all holdings to a single brokerage without changing portfolio totals. |
+| Transactions | Filter by account and security to read trade notes, including for closed positions. |
+| Performance | Compare TWR, price/FX/income/cost attribution, exposure, trading costs, and drawdown. |
+| Quotes & Fees | Review the sample prices, broker fees, and exchange rates behind the valuation. |
+| Data | Simulate a stale quote in Data Quality, or download a fictional holdings CSV. |
 
-- Multi-currency portfolio valuation with configurable base currency
-- Cash, stocks, ETFs, funds, bonds, and cryptocurrency tracking
-- Transaction workflows for trades, dividends, fees, taxes, deposits, and withdrawals
-- Time-weighted return (TWR), XIRR, cost basis, snapshots, and benchmark analytics
-- External market-price and foreign-exchange integrations
-- Structured CSV import/export with validation and normalization
-- Supabase authentication and user-scoped data access
-- Modular service layer with automated unit tests
+The insurance view is an illustrative inventory and is not part of portfolio valuation or TWR. The demo is read-only: it does not accept uploads, connect to financial accounts, or persist edits.
 
-## Architecture
+## Run locally
 
-```mermaid
-flowchart TD
-    U[User] --> UI[Streamlit UI]
-    UI --> A[Authentication]
-    UI --> S[Portfolio services]
-    A --> DB[(Supabase PostgreSQL)]
-    S --> DB
-    S --> M[Market and FX providers]
-    DB --> RLS[Row Level Security]
+Use Python 3.11 or later:
+
+```bash
+python -m venv .venv
+# macOS/Linux:
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
-The UI is separated from calculation and data-service modules. Supabase provides authentication and PostgreSQL storage; Row Level Security is the final authorization boundary for user-owned records.
-
-## Core Modules
-
-| Area | Capabilities |
-|---|---|
-| Accounts | Financial institutions, accounts, archive lifecycle |
-| Assets | Asset master data, holdings, pricing source configuration |
-| Transactions | Trades, dividends, corporate actions, broker fees, cash flows |
-| Analytics | Valuation, cost basis, TWR, XIRR, benchmarks, snapshots |
-| Insurance | Policy inventory, groups, benefits, reference values |
-| Data portability | Validated CSV imports and structured exports |
-
-## Technology
-
-- **Frontend:** Streamlit, Plotly, Altair
-- **Backend:** Supabase Auth, PostgreSQL, Row Level Security
-- **Data:** Pandas, OpenPyXL
-- **Market data:** yfinance and provider-specific integrations
-- **Testing:** Python `unittest`, GitHub Actions
-- **Runtime:** Python 3.11
-
-## Security Design
-
-- Runtime credentials are loaded from Streamlit secrets and are never committed.
-- The client uses only a Supabase publishable/anon key—never a service-role key.
-- Every query is scoped to the authenticated user, while database RLS provides defense in depth.
-- Production financial data, exports, backups, import batches, and local Supabase state are ignored.
-- The production security audit verified RLS on all 17 public tables and identity checks across 40 policies.
-
-See [Security notes](docs/SECURITY.md) for the public-release boundary and secure configuration guidance.
-
-## Project Structure
-
-```text
-app.py                         # Streamlit entry point
-auth.py                        # Authentication UI and session handling
-dashboard.py                   # Main application navigation
-features/                      # Streamlit feature pages
-features/transactions/         # Trade and cash-flow workflows
-services/                      # Valuation, returns, import/export, market data
-tests/                         # Unit tests for financial and import logic
-.streamlit/secrets.toml.example
-```
-
-## Local Setup
-
-1. Create and activate a Python 3.11 environment.
-2. Install dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Copy the example secrets file:
-
-   ```bash
-   cp .streamlit/secrets.toml.example .streamlit/secrets.toml
-   ```
-
-4. Add your own Supabase project URL and **publishable/anon** key.
-5. Start the application:
-
-   ```bash
-   streamlit run app.py
-   ```
-
-A compatible Supabase schema and user-scoped RLS policies are required. Production migrations and environment-specific configuration are not included in this portfolio repository.
-
-## Tests
+For a hosted portfolio link, deploy this public repository with `app.py` as the entry point. Leave Secrets empty; the demo uses only bundled fixtures.
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The included tests cover representative portfolio cost-basis calculations and standardized CSV-import behavior.
+## Design
 
-## Public Repository Scope
+- `demo_data.py` defines the fictional fixtures: opening balances, holdings, trades, quotes, FX rates, contributions, and dividends.
+- `demo_analytics.py` derives monthly snapshots, TWR, P&L attribution, and data-quality results without external services.
+- `demo_ui.py` presents the dashboard and its filters. `app.py` is the Streamlit entry point.
 
-This repository is designed to demonstrate application architecture, financial-domain modeling, data-processing workflows, and secure engineering practices. It is not connected to the production database or the private deployed application.
+In this demonstration, external contributions are placed at the start of each monthly return period. The attribution reconciles to the change in TWD value minus contributions, with fees and taxes separated from price P&L. Drawdown uses the resulting monthly TWR index and will not capture intramonth moves. See [Architecture](docs/ARCHITECTURE.md) for details.
+
+The production project uses a separate authenticated backend. No private records, credentials, production configuration, or private app links are part of this release. The earlier public architecture edition remains in [Git history](https://github.com/HLin34/Personal_Asset_Dashboard_Demo/tree/41ac60a86ca862667dd9c91b4c9984118df5b82e).
 
 No license is granted for reuse unless one is added later.
